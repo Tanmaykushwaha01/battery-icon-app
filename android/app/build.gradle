@@ -1,0 +1,89 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+react {
+    autolinkLibrariesWithApp()
+}
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.heropals"
+
+    defaultConfig {
+        applicationId "com.heropals"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+        externalNativeBuild {
+            cmake {
+                cppFlags "-std=c++17 -O2 -fvisibility=hidden -fstack-protector-strong"
+                arguments "-DANDROID_STL=c++_shared"
+            }
+        }
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+        prefab true
+    }
+
+    signingConfigs {
+        debug {
+            // Generated automatically by Gradle/Android plugin for local sideload testing
+        }
+        release {
+            if (System.getenv("HEROPALS_KEYSTORE_PATH") != null) {
+                storeFile file(System.getenv("HEROPALS_KEYSTORE_PATH"))
+                storePassword System.getenv("HEROPALS_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("HEROPALS_KEY_ALIAS")
+                keyPassword System.getenv("HEROPALS_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            buildConfigField "boolean", "ALLOW_DEV_INTEGRITY_BYPASS", "true"
+        }
+        release {
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            signingConfig (System.getenv("HEROPALS_KEYSTORE_PATH") != null ? signingConfigs.release : signingConfigs.debug)
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            buildConfigField "boolean", "ALLOW_DEV_INTEGRITY_BYPASS", "false"
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("com.google.android.play:integrity:1.4.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+}

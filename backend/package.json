@@ -1,0 +1,15 @@
+{
+  "name": "heropals-security-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HeroPals zero-trust attestation, IAP receipt verification, remote config & signed asset URL API contract",
+  "scripts": {
+    "dev": "node --experimental-strip-types src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

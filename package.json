@@ -1,0 +1,56 @@
+{
+  "name": "heropals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HeroPals — Hardened Shimeji Interactive Screen Pets & Customizable Emoji Battery Indicator (React Native New Architecture)",
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios",
+    "start": "react-native start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.tsx",
+    "test": "node --experimental-strip-types --test __tests__/*.test.ts",
+    "test:jest": "jest",
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:typecheck": "npm --prefix backend run typecheck"
+  },
+  "dependencies": {
+    "@shopify/react-native-skia": "^1.5.5",
+    "react": "18.3.1",
+    "react-native": "0.76.6",
+    "react-native-gesture-handler": "^2.21.2",
+    "react-native-mmkv": "^3.1.0",
+    "react-native-reanimated": "^3.16.6",
+    "react-native-safe-area-context": "^4.14.1",
+    "react-native-screens": "^4.4.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "15.0.1",
+    "@react-native-community/cli-platform-android": "15.0.1",
+    "@react-native-community/cli-platform-ios": "15.0.1",
+    "@react-native/babel-preset": "0.76.6",
+    "@react-native/metro-config": "0.76.6",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-test-renderer": "^18.3.1",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  },
+  "codegenConfig": {
+    "name": "HeroPalsSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.heropals.specs"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

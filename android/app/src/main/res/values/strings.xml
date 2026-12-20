@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">HeroPals</string>
+    <string name="accessibility_exclusion_description">Detects when you open a banking or sensitive app from your exclusion list so HeroPals automatically hides floating pets and battery overlays. Never reads screen content.</string>
+</resources>

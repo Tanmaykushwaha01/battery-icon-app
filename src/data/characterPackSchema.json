@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.heropals.app/schemas/character-pack-1.0.0.json",
+  "title": "HeroPals Dynamic Character Pack Manifest",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "packId",
+    "title",
+    "author",
+    "version",
+    "minAppVersion",
+    "signatureAlg",
+    "signature",
+    "encryption",
+    "sha256",
+    "characters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "packId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{2,48}$"
+    },
+    "title": { "type": "string", "minLength": 2, "maxLength": 64 },
+    "author": { "type": "string", "minLength": 2, "maxLength": 64 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "minAppVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "signatureAlg": { "const": "Ed25519" },
+    "signature": { "type": "string", "minLength": 16 },
+    "encryption": {
+      "type": "object",
+      "required": ["algorithm"],
+      "properties": {
+        "algorithm": { "enum": ["AES-256-GCM", "NONE"] },
+        "ivBase64": { "type": "string" },
+        "tagBase64": { "type": "string" },
+        "keyId": { "type": "string" }
+      }
+    },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "codename",
+          "displayName",
+          "archetypeHint",
+          "category",
+          "version",
+          "emojiGlyph",
+          "palette",
+          "powerEffect",
+          "hapticPattern",
+          "isStarter",
+          "isPremium",
+          "weightFactor",
+          "speedMultiplier",
+          "wallClimbAffinity"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,48}$" },
+          "codename": { "type": "string", "minLength": 2, "maxLength": 32 },
+          "displayName": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "archetypeHint": { "type": "string", "maxLength": 80 },
+          "category": {
+            "enum": ["TECH_MYSTIC", "DARK_COSMIC", "MUTANT", "CLASSIC_PET"]
+          },
+          "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+          "emojiGlyph": { "type": "string", "minLength": 1, "maxLength": 8 },
+          "palette": {
+            "type": "object",
+            "required": ["primary", "secondary", "accent", "glow"],
+            "properties": {
+              "primary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "secondary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+              "glow": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+            }
+          },
+          "powerEffect": {
+            "enum": [
+              "REPULSOR_BLAST",
+              "WEB_SHOT",
+              "LIGHTNING_ARC",
+              "BAT_SWARM",
+              "SOLAR_BEAM",
+              "SPEED_TRAIL",
+              "CLAW_SLASH",
+              "TELEKINETIC_PULSE",
+              "MAGNETIC_RING",
+              "HEART_SPARKLE"
+            ]
+          },
+          "hapticPattern": {
+            "enum": [
+              "light_tap",
+              "double_pulse",
+              "heavy_impact",
+              "thunder_rumble",
+              "claw_snap",
+              "none"
+            ]
+          },
+          "isStarter": { "type": "boolean" },
+          "isPremium": { "type": "boolean" },
+          "weightFactor": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+          "speedMultiplier": { "type": "number", "minimum": 0.4, "maximum": 2.5 },
+          "wallClimbAffinity": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    }
+  }
+}

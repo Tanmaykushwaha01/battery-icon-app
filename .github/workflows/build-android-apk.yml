@@ -1,0 +1,78 @@
+name: Build Installable Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "APK build variant"
+        required: true
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    branches: [main, master]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Install npm dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run TypeScript typecheck & backend tests
+        run: |
+          npm --prefix backend install
+          npm --prefix backend run typecheck
+          node --test __tests__/backendContract.test.ts
+
+      - name: Build Android APK
+        working-directory: android
+        env:
+          HEROPALS_KEYSTORE_PATH: ${{ secrets.HEROPALS_KEYSTORE_PATH }}
+          HEROPALS_KEYSTORE_PASSWORD: ${{ secrets.HEROPALS_KEYSTORE_PASSWORD }}
+          HEROPALS_KEY_ALIAS: ${{ secrets.HEROPALS_KEY_ALIAS }}
+          HEROPALS_KEY_PASSWORD: ${{ secrets.HEROPALS_KEY_PASSWORD }}
+        run: |
+          if [ "${{ github.event.inputs.variant }}" = "release" ]; then
+            gradle assembleRelease --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Upload ready-to-install APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: heropals-android-apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
